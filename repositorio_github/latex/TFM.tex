@@ -1,0 +1,533 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage[spanish,provide=*]{babel}
+\AtBeginDocument{\renewcommand{\tablename}{Tabla}}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,tabularx,array,xcolor,enumitem,caption,float,setspace,titlesec}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figs/}}
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{4pt}
+\captionsetup{font=small,labelfont=bf}
+\titleformat{\section}{\Large\bfseries\sffamily}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily}{\thesubsection.}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\sffamily}{\thesubsubsection.}{0.5em}{}
+\pagestyle{plain}
+\newcommand{\pendiente}[1]{\colorbox{yellow!60}{\textbf{[PENDIENTE: #1]}}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\begin{document}
+% ======================= PORTADA =======================
+\begin{titlepage}
+\centering\sffamily
+{\large Universitat de València\par}
+{\large Máster en Big Data e Inteligencia Artificial en el Deporte\par}
+\vspace{0.4cm}{\normalsize Trabajo Fin de Máster · Modalidad 2: Investigación Científica\par}
+\vspace{2.5cm}
+{\LARGE\bfseries Factores asociados al rendimiento en sprint lineal en deportistas adultos:\par}
+\vspace{0.3cm}
+{\Large revisión de alcance y prueba de concepto de un modelo individualizado de aprendizaje automático interpretable con datos sintéticos\par}
+\vspace{2.5cm}
+{\large\bfseries Autor: Juan José García López\par}
+\vspace{0.5cm}
+{\large Tutor/a: \pendiente{nombre del tutor/a}\par}
+\vfill
+{\small Memoria en formato de artículo científico (IMRaD)\par}
+\end{titlepage}
+
+% ======================= RESUMEN =======================
+\section*{Resumen}
+\addcontentsline{toc}{section}{Resumen / Abstract}
+\textbf{Introducción.} La velocidad que un atleta alcanza en un sprint lineal varía de un día para otro y de un atleta a otro, pero los entrenadores de atletas amateurs disponen de pocas herramientas para saber qué variables la empujan hacia arriba o hacia abajo en cada persona. \textbf{Objetivos.} (1) Mapear la evidencia sobre los factores asociados al rendimiento en sprint lineal en deportistas adultos e identificar sus vacíos; y (2) diseñar y demostrar, con datos sintéticos, un procedimiento individualizado e interpretable que estime qué variables favorecen o perjudican el sprint de cada atleta. \textbf{Metodología.} Revisión de alcance según PRISMA-ScR en PubMed, Scopus, Web of Science y SPORTDiscus with Full Text (14-15/12/2026), en la que todos los estudios incluidos se leyeron a texto completo obtenido en esas bases de datos o en acceso abierto, y prueba de concepto en Python con 20 atletas simulados y 36 sesiones cada uno, cuyos parámetros se tomaron de la literatura revisada. El análisis combinó fiabilidad (ICC, error típico, SWC), línea base individual, PCA y K-means, regresión lineal múltiple, clasificación (regresión logística, Random Forest, Gradient Boosting) validada dejando fuera atletas completos, e interpretabilidad con SHAP. \textbf{Resultados.} De 719 registros (239 únicos), 19 estudios se descartaron por no tener texto completo accesible y se incluyeron 42: 22 sobre el perfil del atleta (dominados por el perfil fuerza-velocidad y la potencia máxima), 14 sobre el estado diario o el contexto y 6 sobre individualización o aprendizaje automático. Solo 6 estudiaron muestras amateurs o recreativas, uno solo analizó el sueño y únicamente 6 usaron modelos que respetan las medidas repetidas. En la prueba de concepto, el test de 30 m fue muy fiable (ICC = 0,97; error típico = 1,24 \%; SWC = 1,40 \%); la regresión por perfil recuperó los efectos simulados (dirección y magnitud) y la regresión logística clasificó la sesión como mejora, estable o empeora con una exactitud equilibrada de 0,68 (frente a 0,33 de la referencia), casi sin confundir días de mejora con días de empeora. \textbf{Conclusiones.} La literatura explica bien \emph{quién} es más rápido, pero apenas \emph{cuándo} y \emph{por qué} un mismo atleta amateur corre más o menos rápido. El procedimiento propuesto es viable con herramientas del máster y queda listo para validarse con datos reales.
+
+\noindent\textbf{Palabras clave:} sprint; perfil fuerza-velocidad; monitorización; individualización; aprendizaje automático interpretable; SHAP; revisión de alcance.
+
+\section*{Abstract}
+\textbf{Introduction.} Linear sprint speed fluctuates within and between athletes, yet coaches of amateur athletes lack tools to identify which variables make each individual faster or slower. \textbf{Aims.} (1) To map the evidence on factors associated with linear sprint performance in adult athletes and identify gaps; (2) to design and demonstrate, with synthetic data, an individualised and interpretable procedure that estimates which variables help or hinder each athlete's sprint. \textbf{Methods.} Scoping review following PRISMA-ScR (PubMed, Scopus, Web of Science and SPORTDiscus with Full Text, 14-15 December 2026; every included study was read in full text retrieved from these databases or in open access) and a Python proof of concept with 20 simulated athletes and 36 sessions each, parameterised from the reviewed literature. Analyses comprised reliability (ICC, typical error, SWC), individual baselines, PCA and K-means, multiple linear regression, classification (logistic regression, random forest, gradient boosting) validated by leaving whole athletes out, and SHAP interpretability. \textbf{Results.} Of 719 records (239 unique), 19 studies were discarded because no full text was accessible and 42 were included: 22 on athlete profile (dominated by force-velocity profiling and maximal power), 14 on daily state or context, and 6 on individualisation or machine learning. Only 6 studied amateur or recreational samples, a single study examined sleep, and only 6 used models that account for repeated measures. In the proof of concept, the 30-m test was highly reliable (ICC = 0.97; typical error = 1.24\%; SWC = 1.40\%); profile-specific regression recovered the simulated effects and logistic regression classified sessions as improved, stable or impaired with a balanced accuracy of 0.68 (vs. 0.33 baseline), rarely confusing improvement with impairment. \textbf{Conclusions.} The literature explains \emph{who} is faster, but rarely \emph{when} and \emph{why} the same amateur athlete runs faster or slower. The proposed procedure is feasible with the master's toolset and ready for validation with real data.
+
+\noindent\textbf{Keywords:} sprint; force-velocity profile; athlete monitoring; individualisation; interpretable machine learning; SHAP; scoping review.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ======================= 1. INTRODUCCIÓN =======================
+\section{Introducción y objetivos}
+\subsection{Contexto y problema}
+El sprint lineal es una cualidad decisiva en las pruebas de velocidad del atletismo y en casi todos los deportes de equipo. Su rendimiento tiene dos fuentes de variación. La primera es \emph{entre atletas}: unos corren más rápido que otros por su capacidad mecánica, su composición corporal, su técnica o su nivel de entrenamiento. La segunda es \emph{dentro de cada atleta}: el mismo deportista no corre igual un lunes después de una sesión pesada que un jueves descansado, con viento a favor o tras dormir mal. Para un entrenador, la segunda fuente es la que guía las decisiones del día a día: ajustar la carga, cambiar el orden de las sesiones o decidir si un test de velocidad tiene sentido ese día.
+
+En el atletismo federado amateur adulto este problema es especialmente relevante. Estos atletas compaginan el entrenamiento con el trabajo y el estudio, duermen y se recuperan de forma irregular y rara vez cuentan con un servicio de ciencias del deporte. Además, en el máster se ha insistido en que los indicadores deben responder a tres preguntas: qué señal representan, qué decisión permiten tomar y qué fórmula los convierte en indicador (Bautista, 2026). Saber qué variables se asocian a que un atleta concreto sea más rápido o más lento es, precisamente, un problema de construcción de indicadores individualizados.
+
+\subsection{Justificación}
+La investigación sobre sprint ha avanzado mucho en la descripción mecánica del rendimiento. El modelo de Samozino et al. (2016) permite obtener, a partir de unos pocos tiempos parciales o de la curva velocidad-tiempo, la fuerza horizontal máxima teórica ($F_0$), la velocidad máxima teórica ($V_0$), la potencia máxima ($P_{max}$) y la efectividad con que se aplica la fuerza (DRF). Morin y Samozino (2016) propusieron usar este perfil para individualizar el entrenamiento. Sin embargo, la individualización real exige analizar a cada atleta a lo largo del tiempo, y la ciencia del ejercicio advierte de que distinguir la respuesta individual del ruido de medida requiere mediciones repetidas y una estadística adecuada (Hecksteden et al., 2015, 2018). A esto se suma una advertencia metodológica: con datos observacionales solo pueden afirmarse asociaciones, no relaciones causa-efecto (Kalkhoven, 2024).
+
+No se ha encontrado una síntesis que reúna en un mismo mapa los factores \emph{entre} atletas, los factores \emph{dentro} del atleta y los enfoques analíticos de individualización aplicados al sprint lineal en adultos. Tampoco existe una propuesta reproducible, construida con herramientas accesibles, que convierta esa evidencia en un procedimiento de apoyo a la decisión para atletas amateurs. Este trabajo intenta cubrir ambos huecos.
+
+\subsection{Pregunta de investigación}
+Siguiendo el formato PCC (Población, Concepto, Contexto) recomendado para las revisiones de alcance (Peters et al., 2020):
+\begin{itemize}[nosep]
+  \item \textbf{Población:} deportistas o personas físicamente activas de 18 años o más (o muestras predominantemente adultas), de cualquier nivel.
+  \item \textbf{Concepto:} variables del perfil del atleta y de su estado diario o contexto asociadas a aumentos o descensos del rendimiento en sprint lineal (hasta 100 m), y enfoques analíticos para individualizar esa relación.
+  \item \textbf{Contexto:} entrenamiento, evaluación de campo y competición.
+\end{itemize}
+\noindent\textbf{Pregunta:} ¿Qué factores se han asociado al rendimiento en sprint lineal de deportistas adultos, en qué poblaciones, con qué diseños y métodos de análisis, y qué vacíos existen para construir un modelo individualizado aplicable a atletas amateurs?
+
+\subsection{Objetivos}
+\textbf{Objetivo general.} Sintetizar la evidencia sobre los factores asociados al rendimiento en sprint lineal en deportistas adultos y, a partir de ella, proponer y demostrar un procedimiento individualizado e interpretable de apoyo a la decisión.
+
+\textbf{Objetivos específicos.}
+\begin{enumerate}[nosep]
+  \item Identificar y clasificar los factores estudiados (perfil del atleta, estado diario y contexto, individualización y aprendizaje automático).
+  \item Describir las poblaciones, diseños, sistemas de medición y métodos de análisis empleados.
+  \item Identificar los vacíos de evidencia, con especial atención a los atletas amateurs.
+  \item Diseñar, con las herramientas del máster, un flujo de análisis que estime qué variables suben o bajan la velocidad de cada atleta y traduzca esa estimación en una regla de decisión.
+  \item Demostrar ese flujo con datos sintéticos basados en la revisión y comprobar si recupera los efectos simulados.
+\end{enumerate}
+
+% ======================= 2. ESTADO DEL ARTE =======================
+\section{Estado del arte}
+\subsection{Determinantes mecánicos del sprint: el perfil fuerza-velocidad}
+El enfoque macroscópico de Samozino et al. (2016) modela la velocidad durante la aceleración como $v(t) = V_0\,(1 - e^{-t/\tau})$, donde $\tau$ es una constante de tiempo. De esa curva se derivan la relación lineal fuerza-velocidad, su pendiente ($S_{FV}$), $F_0$, $V_0$ y $P_{max} = F_0 V_0 / 4$. El atractivo práctico es que estas variables se calculan con instrumentos de campo: radar, láser, células fotoeléctricas, encoders o aplicaciones móviles. Morin y Samozino (2016) argumentaron que dos atletas con el mismo tiempo pueden tener perfiles distintos y, por tanto, necesidades de entrenamiento distintas. Un trabajo posterior formalizó la idea de un perfil fuerza-velocidad \emph{óptimo} e individual, cuya orientación depende de la potencia del atleta y de la distancia de la prueba (Samozino et al., 2022).
+
+\subsection{Medición del sprint y fiabilidad}
+Los sistemas de campo no son intercambiables. Fornasier-Santos et al. (2022) compararon a la vez encoder motorizado, láser, radar, GPS y células fotoeléctricas y concluyeron que los datos de cada sistema deben interpretarse según su error. Para que un cambio en el sprint de un atleta sea interpretable hay que conocer el error típico del test y compararlo con el cambio mínimo relevante (\emph{smallest worthwhile change}, SWC), que suele fijarse en 0,2 veces la desviación típica entre sujetos (Hopkins, 2000, citado en Bezodis et al., 2017). En el máster se insistió en acompañar siempre el coeficiente de correlación intraclase (ICC) de un índice de fiabilidad absoluta (SEM o error típico), porque el ICC depende de la variabilidad de la muestra (Bautista, 2026; Koo y Li, 2016).
+
+\subsection{Respuesta individual y monitorización}
+Las diferencias entre individuos en la respuesta al entrenamiento son reales, pero difíciles de separar del error de medida y de la variación diaria. Hecksteden et al. (2015, 2018) mostraron que los diseños con mediciones repetidas durante la intervención mejoran la capacidad de identificar respuestas individuales. En la práctica de campo, la monitorización diaria de la disposición del atleta (\emph{readiness}) suele combinar variables autonómicas (variabilidad de la frecuencia cardiaca, HRV), subjetivas (bienestar, recuperación percibida) y neuromusculares (salto con contramovimiento, CMJ). En el máster esta lógica se trabajó como la construcción de un perfil multivariado del deportista que se compara contra su propia línea base (Bautista, 2026).
+
+\subsection{Análisis de datos, aprendizaje automático e interpretabilidad}
+El aprendizaje automático (\emph{machine learning}, ML) permite modelar relaciones no lineales e interacciones entre muchas variables. Su uso en el deporte exige dos precauciones vistas en el máster. La primera es la validación sin fuga de datos: cuando hay varias observaciones del mismo sujeto, no deben estar a la vez en entrenamiento y en test. La segunda es la interpretabilidad: técnicas como SHAP (Lundberg y Lee, 2017) descomponen cada predicción en la contribución de cada variable y permiten justificar las conclusiones ante un cuerpo técnico (Universitat de València, 2026b). Este trabajo combina ambas ideas con un objetivo deportivo concreto: estimar, para cada atleta, la dirección y la magnitud con que cada variable modifica su sprint.
+
+% ======================= 3. METODOLOGÍA =======================
+\section{Metodología}
+\subsection{Diseño general}
+El trabajo se compone de dos partes encadenadas, organizadas según el ciclo CRISP-DM visto en el máster (Universitat de València, 2026a):
+\begin{itemize}[nosep]
+  \item \textbf{Parte A, revisión de alcance:} comprensión del problema y del estado del conocimiento.
+  \item \textbf{Parte B, prueba de concepto:} preparación de datos, modelado y evaluación con datos sintéticos generados a partir de los resultados de la Parte A.
+\end{itemize}
+La revisión siguió el marco de seis etapas de Arksey y O'Malley (2005, citado en Levac et al., 2010), con las mejoras propuestas por Levac et al. (2010) y por el Joanna Briggs Institute (Peters et al., 2020). Se informa según PRISMA-ScR (Tricco et al., 2018) y con las fases de la revisión bibliográfica del Máster de Profesorado de la UMH: delimitar el problema, definir los términos, elegir las fuentes, fijar los criterios, documentar la búsqueda y analizar la bibliografía (Graciá, 2026).
+
+\subsection{Parte A: revisión de alcance}
+\subsubsection{Criterios de elegibilidad}
+\begin{table}[H]\centering\small
+\caption{Criterios de inclusión y exclusión.}\label{tab:criterios}
+\begin{tabularx}{\textwidth}{L{2.6cm}XX}\toprule
+ & \textbf{Inclusión} & \textbf{Exclusión}\\\midrule
+Población & Deportistas o adultos físicamente activos; edad $\geq$ 18 años o muestra mayoritariamente adulta; cualquier nivel, sexo o deporte & Muestras de menores o de categorías inferiores; población clínica no deportiva \\
+Concepto & Factor del perfil del atleta o de su estado diario/contexto asociado al sprint lineal; enfoques de individualización o ML aplicados al sprint & Efecto de programas de entrenamiento crónico sin análisis individual; ayudas ergogénicas, calentamiento o potenciación aguda; estudios solo de validación de instrumentos \\
+Resultado & Tiempo, velocidad o variables mecánicas de un sprint lineal en carrera ($\leq$ 100 m) & Sprints repetidos o intermitentes, cambio de dirección, cicloergómetro, tapiz rodante como único resultado \\
+Tipo de estudio & Estudios primarios (transversales, longitudinales, experimentales, de caso, N-of-1) y modelizaciones con datos de atletas & Revisiones, cartas, comentarios (usados solo como contexto) \\
+Otros & Inglés o español; 2010-2026 & --- \\\bottomrule
+\end{tabularx}
+\end{table}
+
+Las ayudas ergogénicas, los protocolos de calentamiento y la potenciación posactivación se excluyeron a propósito. Son una pregunta distinta (qué hacer \emph{antes} de correr) y ya cuentan con metaanálisis propios. Además, su inclusión multiplicaba los registros sin aportar información sobre la variación diaria espontánea del atleta.
+
+\subsubsection{Fuentes y estrategia de búsqueda}
+Las búsquedas se ejecutaron el 14 y el 15 de diciembre de 2026 en cuatro bases de datos: PubMed/MEDLINE (interfaz E-utilities del NCBI), Scopus, Web of Science Core Collection y SPORTDiscus with Full Text (EBSCO). Para las tres últimas se usó el acceso institucional de la Universidad Miguel Hernández. La ecuación de PubMed combinó cuatro bloques con operadores booleanos, truncamiento y etiquetas de campo:
+\begin{enumerate}[nosep]
+  \item Sprint en el título.
+  \item Un término de rendimiento en el título o el resumen.
+  \item Los conceptos de interés: disposición, HRV, sueño, bienestar, carga, fatiga, ciclo menstrual, respuesta individual, ML, modelos mixtos y perfil fuerza-velocidad asociado a determinantes.
+  \item Exclusiones en el título: sprints repetidos, otras modalidades y menores.
+\end{enumerate}
+La misma lógica se tradujo a la sintaxis de Scopus (\texttt{TITLE}, \texttt{TITLE-ABS}), de Web of Science (\texttt{TI=}, \texttt{AB=}) y de EBSCO (\texttt{TI}, \texttt{AB}). Se aplicaron filtros de idioma (inglés y español) y fechas (2010-2026); en PubMed, además, el de estudios en humanos. En Scopus, el límite de fechas no se aplicó correctamente en la interfaz, por lo que los 18 registros anteriores a 2010 se eliminaron después, al aplicar los criterios. Las cuatro ecuaciones figuran en el Anexo B para que la búsqueda pueda repetirse.
+
+Los duplicados se eliminaron comparando títulos normalizados (minúsculas, sin signos de puntuación). Una búsqueda exploratoria previa en PubMed, más amplia, devolvió 511 registros con escasa especificidad, porque predominaban los estudios de entrenamiento crónico; se usó para afinar los términos. En SPORTDiscus, los límites de fecha e idioma se aplicaron con los limitadores de la interfaz. No fue posible acceder a Europe PMC desde el entorno de trabajo, y 8 de los 180 registros de Web of Science no pudieron visualizarse. Ambos puntos se declaran como limitación.
+
+\subsubsection{Selección y extracción de datos}
+Un único revisor cribó títulos y resúmenes y aplicó después los criterios de elegibilidad sobre el resumen completo. Los estudios que los cumplían se buscaron a \textbf{texto completo} con una regla fijada de antemano:
+\begin{itemize}[nosep]
+  \item El texto completo solo se obtuvo de las bases de datos de la búsqueda (PubMed Central y SPORTDiscus with Full Text, en PDF o HTML) o de una versión de acceso abierto enlazada como texto completo gratuito. No se accedió a revistas de suscripción una a una.
+  \item Si, con todos los inicios de sesión institucionales, el texto completo no estaba disponible (porque la revista o el autor no lo ofrecen en esas fuentes), el estudio se descartó y se registró con su motivo.
+\end{itemize}
+De los 62 estudios buscados, 17 se obtuvieron en PubMed Central, 21 en SPORTDiscus with Full Text y 5 en acceso abierto; 19 no estaban disponibles y se descartaron. La relación completa, con la fuente de cada texto, está en \texttt{data/texto\_completo.csv} y en el documento complementario de bibliografía. Sobre el texto completo se verificaron la edad y el tamaño de la muestra, el instrumento de medida y los resultados principales. La lectura del texto completo motivó dos exclusiones por edad (un estudio con una media de 17,7 años, detectado en la fase de elegibilidad, y otro con 16 de sus 27 participantes de 16-17 años) y varias correcciones de los datos extraídos. Los datos se extrajeron en una tabla de 15 campos inspirada en la plantilla de registro de la UMH y en la tabla de datos para revisiones del Módulo 7. Los campos incluyen cita, población, tamaño muestral, sexo, nivel, diseño, medida del sprint, factores, hallazgo principal, tipo de análisis y uso de ML o de modelos mixtos. Cada estudio se asignó a una categoría:
+\begin{itemize}[nosep]
+  \item \textbf{A, perfil:} factores que diferencian a unos atletas de otros.
+  \item \textbf{B, estado diario o contexto:} factores que cambian dentro del mismo atleta.
+  \item \textbf{C, individualización o ML:} enfoques que adaptan el análisis o la prescripción a cada atleta.
+\end{itemize}
+Como corresponde a una revisión de alcance, no se evaluó el riesgo de sesgo ni se realizó metaanálisis (Peters et al., 2020). La síntesis fue descriptiva (frecuencias) y narrativa, y se representó en un mapa de la evidencia.
+
+\subsection{Parte B: prueba de concepto con datos sintéticos}
+\subsubsection{Captura: generación de los datos}
+Se simuló una temporada de 12 semanas de un grupo de 20 atletas amateurs adultos federados (10 hombres y 10 mujeres) que realizan un test de 30 m tres veces por semana (36 sesiones; 720 registros). En la sesión de tutorización del TFM se indicó que, cuando no hay datos disponibles, pueden generarse datos sintéticos a partir de medias y desviaciones típicas (Universitat de València, 2026c). Aquí ese enfoque se amplió para que el mecanismo generador estuviera anclado en la literatura revisada:
+\begin{itemize}[nosep]
+  \item \textbf{Perfil del atleta:} masa, $F_0$ y $V_0$ con medias y desviaciones distintas por sexo. El tiempo de base en 30 m se calculó resolviendo numéricamente el modelo de Samozino et al. (2016).
+  \item \textbf{Estado diario:} un estado latente de disposición con memoria (autorregresivo de orden 1) que empeora con la carga de las 48 h previas (sRPE) y del que dependen la HRV (LnRMSSD), las horas de sueño, el bienestar y el CMJ del día. Así se reproduce la correlación entre marcadores que describe la literatura.
+  \item \textbf{Contexto:} viento (de $-2$ a $+2$ m/s), temperatura y horas desde la última sesión intensa (24, 48 o 72 h). En las mujeres se registró la fase del ciclo sin efecto simulado, en coherencia con García-Pinillos et al. (2021).
+  \item \textbf{Sensibilidades individuales verdaderas:} cada atleta recibió su propio efecto, en porcentaje del tiempo por desviación típica, de HRV, sueño, bienestar, carga y CMJ. Las medias tenían la dirección hallada en la revisión (por ejemplo, más HRV se asocia a menos tiempo; Alecu y Onea, 2026) y la dispersión reflejaba la variabilidad individual. La sensibilidad a la carga se hizo mayor en los perfiles más orientados a la fuerza, para introducir una interacción perfil × estado.
+  \item \textbf{Efectos fijos:} viento de $-0{,}03$ s por cada m/s a favor (Bernuz et al., 2024); un sprint ligeramente más lento a las 24 h y algo más rápido a las 72 h de una sesión intensa (Du et al., 2026).
+  \item \textbf{Error de medida:} dos ensayos por sesión con un coeficiente de variación técnico del 1,2 \%. Es un valor supuesto, del orden de la variabilidad entre ensayos que se considera habitual en los tests de sprint de campo. Se registró el mejor ensayo.
+\end{itemize}
+Para practicar la limpieza se introdujeron 12 valores faltantes y un error de registro. La Tabla~\ref{tab:parametros} resume los parámetros.
+
+\begin{table}[H]\centering\small
+\caption{Parámetros principales de la simulación y fuente que los informa.}\label{tab:parametros}
+\begin{tabularx}{\textwidth}{L{4.2cm}L{4.6cm}X}\toprule
+\textbf{Elemento} & \textbf{Valor simulado} & \textbf{Fundamento}\\\midrule
+Modelo de tiempo en 30 m & $v(t)=V_0(1-e^{-t/\tau})$, $\tau = V_0/F_0$ & Samozino et al. (2016) \\
+$F_0$ (N/kg) H / M & 7,6 $\pm$ 0,7 / 6,9 $\pm$ 0,6 & Rangos inferiores a los de élite (Haugen et al., 2019a) para nivel amateur \\
+$V_0$ (m/s) H / M & 8,9 $\pm$ 0,5 / 7,9 $\pm$ 0,45 & Ídem; diferencias por sexo (Devismes et al., 2021; Haugen et al., 2019a) \\
+HRV, bienestar (\% por DE) & $-0{,}45$ y $-0{,}30$ (DE 0,25 y 0,20) & Alecu y Onea (2026) \\
+Sueño (\% por DE) & $-0{,}35$ (DE 0,20) & Supuesto; un único estudio incluido (Mahendiran y Balamurugan, 2012) \\
+Carga 48 h (\% por DE) & $+0{,}50$ + $0{,}30\times$orientación a fuerza & Du et al. (2026); Wilmes et al. (2021) \\
+CMJ del día (\% por DE) & $-0{,}40$ (DE 0,20) & Loturco et al. (2015) \\
+Viento & $-0{,}03$ s por +1 m/s & Bernuz et al. (2024) \\
+Horas desde sesión intensa & 24 h: +0,25 \%; 72 h: $-0{,}15$ \% & Du et al. (2026) \\
+Error técnico por ensayo & CV 1,2 \% & Supuesto \\\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{Limpieza y transformación}
+Con Pandas (Módulo 2) se eliminaron los atípicos extremos del tiempo (más de 3 rangos intercuartílicos) y se imputaron los valores faltantes con la mediana del propio atleta. Después, cada predictor diario se transformó en una puntuación \emph{z intraatleta}, es decir, una desviación respecto a la media del propio atleta expresada en sus desviaciones típicas. Esta transformación materializa la idea de comparar a cada deportista con su línea base (Bautista, 2026). También elimina las diferencias entre atletas en los predictores, de modo que los coeficientes se interpretan como efectos \emph{dentro} del atleta.
+
+\subsubsection{Fiabilidad del test y cambio mínimo relevante}
+Con los dos ensayos de cada sesión se calcularon el ICC(3,1) con su IC 95 \% (paquete \texttt{pingouin}), el error típico (DE de las diferencias/$\sqrt{2}$), su expresión como CV y el SEM. Se construyó además un gráfico de Bland-Altman, como recomienda el Módulo 8 para comparar medidas (Universitat de València, 2026d). El SWC se fijó en $0{,}2 \times$ DE entre atletas (Hopkins, 2000, citado en Bezodis et al., 2017).
+
+\subsubsection{Variable objetivo}
+Para cada sesión se calculó la desviación porcentual del tiempo respecto a la media del atleta ($\Delta\%$; positivo = más lento). La sesión se clasificó en tres categorías:
+\begin{itemize}[nosep]
+  \item \emph{mejora}, si $\Delta\% < -$SWC;
+  \item \emph{empeora}, si $\Delta\% > +$SWC;
+  \item \emph{estable}, en el resto de casos.
+\end{itemize}
+
+\subsubsection{Perfiles de atleta}
+Con las variables de perfil estandarizadas ($F_0$, $V_0$, $P_{max}$, $S_{FV}$, masa, sexo y tiempo de base) se aplicó un análisis de componentes principales (PCA) y un K-means con $k$ entre 2 y 5, elegido por el coeficiente de silueta (Módulo 3, Tema 2; Módulo 6, Tema 5).
+
+\subsubsection{Modelo explicativo: regresión lineal múltiple por perfil}
+Dentro de cada perfil se ajustó una regresión por mínimos cuadrados ordinarios (\texttt{statsmodels}) de $\Delta\%$ sobre los predictores z intraatleta, el viento, la temperatura y las horas desde la última sesión (categórica, referencia 48 h). La multicolinealidad se comprobó con el factor de inflación de la varianza (VIF). Se informan los coeficientes con su IC 95 \% y el $R^2$, y se comparan con los valores verdaderos de la simulación para comprobar si el método los recupera.
+
+\subsubsection{Modelo predictivo y decisional: clasificación}
+Se compararon tres clasificadores de \texttt{scikit-learn} dentro de un \texttt{Pipeline}:
+\begin{itemize}[nosep]
+  \item regresión logística con estandarización y pesos de clase equilibrados;
+  \item Random Forest;
+  \item Gradient Boosting.
+\end{itemize}
+Como referencia se usó un clasificador que siempre predice la clase mayoritaria. La validación dejó fuera \emph{un atleta completo} en cada iteración (20 iteraciones), una adaptación del LOOCV visto en el Módulo 6 que evita la fuga de información entre sesiones del mismo atleta. Los hiperparámetros se ajustaron con \texttt{GridSearchCV} y una validación interna también por grupos de atletas (4 particiones). Como el problema está desequilibrado (más sesiones estables), se informan la exactitud equilibrada, el F1 macro y la matriz de confusión.
+
+\subsubsection{Interpretabilidad y perfil individual de influencias}
+Se entrenó un Gradient Boosting de regresión para $\Delta\%$ y se explicó con SHAP (\texttt{TreeExplainer}). Para obtener un \emph{perfil individual de influencias}, en cada atleta y variable se calculó la pendiente de los valores SHAP frente al valor de la variable, y se comparó con la sensibilidad verdadera simulada. Como alternativa sencilla se ajustó también una regresión lineal por atleta (36 observaciones y 6 predictores, por debajo de la regla orientativa de 10 observaciones por variable del Módulo 6).
+
+\subsubsection{Regla de decisión (semáforo)}
+Con la predicción de $\Delta\%$ obtenida fuera de muestra (dejando fuera al atleta), cada sesión se etiquetó \emph{antes del test}:
+\begin{itemize}[nosep]
+  \item \textbf{verde} (se espera rendimiento superior al habitual), si la predicción es menor que $-$SWC/2;
+  \item \textbf{rojo} (se espera rendimiento inferior), si es mayor que $+$SWC/2;
+  \item \textbf{ámbar}, en el resto de casos.
+\end{itemize}
+Se evaluó qué ocurrió realmente en cada color.
+
+\subsection{Aspectos éticos y legales}
+La Parte B no utiliza datos personales: todos los datos son sintéticos y no proceden de ninguna persona ni de bases de datos de terceros. Por tanto, no se requiere base jurídica del art. 6 o 9 del RGPD ni anonimización. En una aplicación real, en cambio, las variables usadas (HRV, sueño, ciclo menstrual) son datos de salud de categoría especial. El Módulo 9 exige para ellos consentimiento explícito, minimización, seudonimización y supervisión humana de las decisiones (González Gutiérrez, 2026). El semáforo propuesto es una herramienta de apoyo a la decisión del entrenador y no toma decisiones automatizadas sobre el atleta. Su uso debería limitarse a ajustar cargas y nunca a decidir convocatorias o selecciones, como se subrayó en el Módulo 5.
+
+\subsection{Herramientas y reproducibilidad}
+Se utilizó Python 3 con NumPy, Pandas, SciPy, statsmodels, pingouin, scikit-learn, SHAP, Matplotlib y Seaborn (todas trabajadas en el máster), con semilla aleatoria fija (2026); los modelos de aprendizaje automático se implementaron con scikit-learn (Pedregosa et al., 2011). Todo el código, los datos sintéticos, la tabla de extracción y la ecuación de búsqueda se entregan en el repositorio del Anexo C. El documento complementario \emph{Guía de reproducción paso a paso} explica cada decisión.
+
+% ======================= 4. RESULTADOS =======================
+\section{Resultados}
+\subsection{Parte A: selección de estudios}
+Las búsquedas identificaron 719 registros: 170 en PubMed, 233 en Scopus, 180 en Web of Science y 136 en SPORTDiscus with Full Text. Antes del cribado se eliminaron 454 duplicados, 18 registros de Scopus anteriores a 2010 y 8 registros de Web of Science que no pudieron visualizarse. Quedaron 239 registros únicos:
+\begin{itemize}[nosep]
+  \item 170 de PubMed;
+  \item 58 aportados solo por Scopus;
+  \item 2 aportados solo por Web of Science;
+  \item 9 aportados solo por SPORTDiscus.
+\end{itemize}
+Tras el cribado por título y resumen se excluyeron 153, sobre todo estudios de entrenamiento crónico, ayudas ergogénicas o calentamiento, otras modalidades, revisiones y registros ajenos al deporte. Se evaluaron 86 para elegibilidad y se excluyeron 24: 11 por estudiar menores o categorías inferiores, 6 porque el resultado no era sprint lineal, 2 por usar cicloergómetro o tapiz, 2 por no describir la población ni los datos, 1 por ser de entrenamiento crónico, 1 por ser un resumen de congreso y 1 por no ser un estudio primario (un artículo divulgativo).
+
+Los 62 estudios restantes se buscaron a texto completo. En 19 no estaba disponible en ninguna de las fuentes permitidas y se descartaron: 10 de la categoría A, 7 de la B y 2 de la C, publicados sobre todo en revistas de suscripción como \emph{Journal of Strength and Conditioning Research} (8), \emph{International Journal of Sports Medicine} (2), \emph{Journal of Sports Medicine and Physical Fitness} (2), \emph{Footwear Science} (2) e \emph{International Journal of Sports Science \& Coaching} (2). Como no se leyeron, no se usan en la síntesis ni se citan; su relación, con DOI y motivo, está en el documento complementario de bibliografía y en \texttt{data/texto\_completo.csv}. De los 43 leídos, uno se excluyó porque la mayoría de su muestra era menor de edad. Se incluyeron 42 estudios (Figura~\ref{fig:prisma}): 35 procedentes de PubMed, 6 añadidos por Scopus y 1 por SPORTDiscus. Las dos aportaciones únicas de Web of Science no cumplieron los criterios.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{fig01_prisma.png}
+\caption{Diagrama de flujo PRISMA-ScR.}\label{fig:prisma}
+\end{figure}
+
+\subsection{Características de la evidencia}
+Los 42 estudios se publicaron entre 2012 y 2026; el 67 \% desde 2021 (Figura~\ref{fig:mapa}). La mediana del tamaño muestral fue de 29 participantes (rango 2-674). Por categorías:
+\begin{itemize}[nosep]
+  \item \textbf{A, perfil:} 22 estudios (52 \%);
+  \item \textbf{B, estado diario o contexto:} 14 (33 \%);
+  \item \textbf{C, individualización o ML:} 6 (14 \%).
+\end{itemize}
+Por sexo, 21 estudios fueron solo con hombres, 4 solo con mujeres, 15 mixtos y 2 no lo especificaron. Las muestras procedían sobre todo de deportes de equipo profesionales o universitarios (fútbol, rugby, fútbol americano, balonmano, baloncesto, béisbol, críquet) y de velocistas de nivel nacional o élite. Solo 6 estudios trabajaron con participantes amateurs o recreativos (Bernuz et al., 2024; Galantine et al., 2023; García-Pinillos et al., 2021; Mahendiran y Balamurugan, 2012; Mitrečić y Vučetić, 2025; Wilmes et al., 2021). Ninguno se centró en atletas federados amateurs de atletismo como población diana.
+
+En cuanto al análisis, 28 estudios se limitaron a correlaciones o comparaciones de grupos, 3 usaron regresión múltiple, 6 emplearon modelos mixtos que tienen en cuenta las medidas repetidas de un mismo atleta, 7 aplicaron ML o análisis de clúster y 6 usaron diseños intraindividuales, de caso o N-of-1.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig02_mapa_evidencia.png}
+\caption{Mapa de la evidencia: (a) estudios por periodo y categoría; (b) nivel de los participantes; (c) factores estudiados por categoría; (d) enfoque de análisis.}\label{fig:mapa}
+\end{figure}
+
+\subsection{Síntesis por categorías}
+\subsubsection{A. Perfil del atleta (22 estudios)}
+\textbf{Potencia y perfil fuerza-velocidad.} Es el bloque más sólido. La potencia horizontal máxima fue el predictor más consistente del tiempo de sprint en todo tipo de poblaciones. Samozino et al. (2022) mostraron, con un modelo biomecánico y datos de 231 deportistas, que el rendimiento depende sobre todo de $P_{max}$, aunque existe una orientación óptima e individual del perfil que depende de la distancia. En fútbol femenino de élite, la $P_{max}$ específica del sprint se asoció casi perfectamente con el tiempo en 20 m (Marcote-Pequeño et al., 2019). En fútbol americano universitario, la potencia se relacionó estrechamente con el tiempo en 10 m (Josse et al., 2025). En varones activos, la potencia de un perfil de sentadilla con salto explicó cerca del 60 \% de la variabilidad del sprint de 20 y 60 m (Singh et al., 2024). La fuerza horizontal en los primeros apoyos se relacionó con la fuerza máxima del perfil vertical (Katsuge et al., 2025). Los velocistas mostraron mayor $F_0$ y $P_{max}$ que los mediofondistas (Belechris et al., 2025), y entre mediofondistas de élite la velocidad máxima se asoció a la mecánica del sprint y al salto (Jiménez-Reyes et al., 2022). En 110 futbolistas amateurs, la potencia relativa se correlacionó muy alto con todos los parciales de 30 m, $F_0$ con la aceleración y $V_0$ con los últimos tramos (Mitrečić y Vučetić, 2025).
+
+\textbf{Especificidad de la tarea.} Las variables del perfil vertical (salto) se relacionan con el sprint sobre todo a través de la potencia, mientras que $F_0$, $V_0$ y la pendiente no son intercambiables entre tareas (Junge et al., 2021; Marcote-Pequeño et al., 2019). En futbolistas semiprofesionales sub-23, los perfiles vertical y horizontal apenas se relacionaron (El Mouahid et al., 2026).
+
+\textbf{Antropometría, sexo, edad y nivel.} El volumen del psoas explicó aproximadamente la mitad de la varianza de la velocidad en jugadores de fútbol americano (Martin et al., 2026). Las diferencias por sexo en el perfil se explicaron en gran medida por la masa libre de grasa (Galantine et al., 2023). En grandes muestras de fútbol, rugby, críquet, balonmano, baloncesto y 23 deportes olímpicos, el nivel competitivo, la posición y el sexo diferenciaron los perfiles (Ahmun et al., 2020; Cross et al., 2015; Devismes et al., 2021; Haugen et al., 2019a, 2019b, 2020). Un hallazgo clave para este trabajo es que atletas con el mismo tiempo mostraron perfiles mecánicos muy diferentes (Haugen et al., 2019a).
+
+\textbf{Técnica.} En el estudio de Wild et al. (2022), un análisis de clúster jerárquico identificó cuatro estrategias técnicas de aceleración sin diferencias de rendimiento entre ellas: hay varias soluciones técnicas igual de eficaces. Las estrategias fueron estables dentro de cada atleta. Con modelos penalizados o PCA más regresión, la integración de variables cinemáticas y electromiográficas aportó capacidad predictiva sobre la velocidad por encima de la longitud y la frecuencia de paso (Vellucci y Beaudette, 2022; Wang, 2026). En cambio, en 40 velocistas, ningún parámetro espaciotemporal medido a velocidad submáxima se asoció con la marca personal tras corregir por comparaciones múltiples (Marszałek et al., 2026).
+
+\subsubsection{B. Estado diario, contexto y evolución intraatleta (14 estudios)}
+\textbf{Disposición diaria y sueño.} Solo un estudio relacionó directamente marcadores diarios con el sprint diario. En 56 atletas de pruebas de velocidad, una mayor HRV matinal y una mejor recuperación percibida se asociaron a sprints de 20 m más rápidos durante un microciclo de cinco días, con modelos de efectos mixtos (Alecu y Onea, 2026). El sueño apareció en un único estudio: en diez velocistas universitarios evaluados cada cuatro horas durante 24 h, una noche de sueño alterado modificó el nivel medio y el patrón circadiano de la velocidad respecto a una noche normal (Mahendiran y Balamurugan, 2012).
+
+\textbf{Carga, fatiga y recuperación.} En velocistas universitarios seguidos 16 semanas, el sprint fue ligeramente más lento a las 24 h de una sesión pliométrica y algo más rápido a las 72 h. Un modelo ARIMA ofreció las mejores predicciones de la serie (Du et al., 2026). Durante una simulación de partido en futbolistas amateurs, el tiempo de 20 m aumentó un 7,5 \%, y la pérdida de fuerza de los isquiotibiales se asoció a cambios cinemáticos (Wilmes et al., 2021). A lo largo de una temporada, la frecuencia de paso explicó los cambios de velocidad de cada velocista. Las fases de alto volumen se acompañaron de descensos (Bezodis et al., 2018) y la relación entre perfil y rendimiento se volvió más individual en la fase competitiva (Hicks et al., 2022). En velocistas nacionales, la mejora del sprint durante un macrociclo se acompañó de hipertrofia de isquiotibiales y aductores y de aumentos de $V_0$ (Nuell et al., 2020). En baloncesto universitario, el sprint se mantuvo a lo largo de la temporada mientras se reducía la carga antes de competir (Chiang et al., 2025). En velocistas paralímpicos, los saltos con y sin carga explicaron dos tercios de la varianza del rendimiento en competición, y el análisis se apoyó en la variabilidad propia de cada atleta (Loturco et al., 2015).
+
+\textbf{Contexto.} En un ensayo N-of-1 múltiple, cada metro por segundo de viento a favor redujo unos 0,03 s el tiempo en 30 m. Unas zapatillas de clavos de nueva tecnología mejoraron el promedio, pero solo cuatro de 21 atletas mejoraron de forma individual (Bernuz et al., 2024). El ciclo menstrual no modificó el sprint en mujeres entrenadas (García-Pinillos et al., 2021). La lesión de isquiotibiales redujo sobre todo la fuerza horizontal ($F_0$), no $V_0$, en dos casos seguidos antes, durante y después de la lesión (Mendiguchia et al., 2016).
+
+\textbf{Dentro de la sesión.} En el estudio de Nagahara et al. (2018), el sprint más rápido de cada atleta se distinguió de su sprint más lento por una mayor frecuencia de paso, un menor tiempo de apoyo y una mayor fuerza propulsiva. Una consigna técnica que alteraba la orientación de la fuerza empeoró el tiempo de 10 m dentro del mismo atleta (Bezodis et al., 2017).
+
+\subsubsection{C. Individualización y aprendizaje automático (6 estudios)}
+Los ensayos de entrenamiento individualizado según el perfil fuerza-velocidad no mostraron una ventaja clara. Uno no encontró diferencias frente a un programa general (Rakovic et al., 2018). Otro halló cambios de $F_0$ que dependían del grupo asignado según el perfil inicial (Ghigiarelli et al., 2025). Los enfoques de ML fueron heterogéneos:
+\begin{itemize}[nosep]
+  \item aprendizaje por refuerzo con un estado de 19 variables fisiológicas, subjetivas y de carga para prescribir la carga diaria de velocistas nacionales, con explicaciones SHAP; los propios autores advierten de que sus resultados son asociaciones retrospectivas (Hu et al., 2026);
+  \item clasificadores basados en metabolitos sanguíneos (Chen et al., 2025) o en patrones biomecánicos para distinguir niveles (Burenbatu, 2024);
+  \item modelos de la curva de velocidad del 100 m a partir de datos de competición (Tam y Yao, 2024).
+\end{itemize}
+Ninguno estimó, con datos de monitorización diaria de varios atletas, qué variables suben o bajan el sprint de cada uno.
+
+\subsubsection{Vacíos identificados}
+\begin{enumerate}[nosep]
+  \item \textbf{Población:} casi ausencia de atletas amateurs adultos y ninguna muestra de atletismo federado amateur como población diana.
+  \item \textbf{Variables:} el sueño solo aparece en un estudio pequeño y antiguo, sin medir la duración o la calidad del sueño de cada noche. HRV, bienestar y recuperación percibida aparecen como predictores del sprint en solo dos estudios.
+  \item \textbf{Diseño:} predominio de diseños transversales entre atletas. Pocos estudios siguen al mismo atleta con mediciones frecuentes.
+  \item \textbf{Análisis:} solo el 14 \% usa modelos que tienen en cuenta las medidas repetidas. El ML se aplica sobre todo a predecir quién es más rápido, no a explicar cuándo y por qué cada atleta varía.
+  \item \textbf{Decisión:} no se encontraron reglas de decisión individual validadas que traduzcan los marcadores diarios en recomendaciones para el día del test o de la sesión.
+\end{enumerate}
+
+\subsection{Parte B: prueba de concepto}
+\subsubsection{Limpieza y fiabilidad}
+De 720 registros se eliminó un atípico (error de registro de 9,99 s) y se imputaron 12 valores faltantes, con lo que quedaron 719 sesiones. El test de 30 m mostró una fiabilidad relativa excelente (ICC(3,1) = 0,969; IC 95 \%: 0,96-0,97) y un error típico de 0,059 s (CV = 1,24 \%). La DE entre atletas fue de 0,327 s, de modo que el SWC fue de 0,065 s (1,40 \%). El error típico fue ligeramente inferior al SWC, lo que significa que un único test permite detectar cambios del orden del SWC, aunque con incertidumbre. El gráfico de Bland-Altman (Figura~\ref{fig:ba}) no mostró sesgo sistemático entre ensayos.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\textwidth]{fig04_bland_altman.png}
+\caption{Bland-Altman test-retest del sprint de 30 m (ensayo 1 frente a ensayo 2).}\label{fig:ba}
+\end{figure}
+
+\subsubsection{Variabilidad intraatleta}
+Con el criterio del SWC, 401 sesiones (56 \%) fueron estables, 163 (23 \%) de mejora y 155 (22 \%) de empeora. La Figura~\ref{fig:intra} muestra que la dispersión diaria de cada atleta supera claramente la zona estable. Esa variación es precisamente lo que el modelo intenta explicar.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.95\textwidth]{fig05_variabilidad_intra.png}
+\caption{Desviación diaria del tiempo de 30 m respecto a la media de cada atleta. La banda gris indica $\pm$SWC.}\label{fig:intra}
+\end{figure}
+
+\subsubsection{Perfiles de atleta}
+El PCA explicó el 69 \% (CP1) y el 19 \% (CP2) de la varianza. La primera componente reunió la potencia, $F_0$, $V_0$, la masa y el sexo (cargas 0,34-0,44) frente al tiempo de base ($-0{,}43$), y la segunda, la pendiente F-V (0,75). La mejor solución fue $k = 2$ (silueta = 0,40), con dos grupos de 10 atletas: un perfil de \emph{alta potencia} ($P_{max}$ = 18,2 W/kg; tiempo de base = 4,46 s) y otro de \emph{baja potencia} (13,7 W/kg; 4,95 s). Ambos coincidieron exactamente con el sexo (Figura~\ref{fig:pca}). Esto reproduce lo que muestra la literatura: el sexo y la potencia dominan las diferencias entre atletas, mientras que la orientación del perfil queda en segundo plano.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{fig06_pca_clusters.png}
+\caption{Perfiles de atleta obtenidos con PCA y K-means.}\label{fig:pca}
+\end{figure}
+
+\subsubsection{Modelo explicativo por perfil}
+No hubo multicolinealidad relevante (VIF entre 1,00 y 1,99). La regresión explicó el 58 \% (perfil de alta potencia) y el 65 \% (baja potencia) de la variación de $\Delta\%$. Todos los coeficientes tuvieron la dirección simulada y todos sus IC 95 \% contuvieron el valor verdadero (Figura~\ref{fig:ols}; Tabla~\ref{tab:ols}). La mayor discrepancia fue el sueño en el perfil de baja potencia ($-0{,}35$ estimado frente a $-0{,}44$ verdadero). La carga de las 48 h previas fue la variable que más ralentizó el sprint, y más en el perfil de alta potencia (+0,59 \% por DE) que en el de baja (+0,44 \%). La HRV, el CMJ y el sueño lo aceleraron. El bienestar no fue significativo en el perfil de alta potencia ($p = 0{,}15$).
+
+\begin{table}[H]\centering\small
+\caption{Coeficientes de la regresión lineal múltiple por perfil (\% de cambio del tiempo por 1 DE intraatleta; viento: \% por m/s).}\label{tab:ols}
+\begin{tabular}{lrrrr}\toprule
+ & \multicolumn{2}{c}{\textbf{Alta potencia} ($R^2$ = 0,58)} & \multicolumn{2}{c}{\textbf{Baja potencia} ($R^2$ = 0,65)}\\
+\textbf{Variable} & $\beta$ [IC 95 \%] & Verdadero & $\beta$ [IC 95 \%] & Verdadero\\\midrule
+HRV (LnRMSSD) & $-0{,}37$ [$-0{,}51$; $-0{,}23$] & $-0{,}36$ & $-0{,}57$ [$-0{,}72$; $-0{,}43$] & $-0{,}52$\\
+Horas de sueño & $-0{,}30$ [$-0{,}44$; $-0{,}17$] & $-0{,}29$ & $-0{,}35$ [$-0{,}48$; $-0{,}21$] & $-0{,}44$\\
+Bienestar & $-0{,}11$ [$-0{,}26$; 0,04] & $-0{,}15$ & $-0{,}23$ [$-0{,}38$; $-0{,}08$] & $-0{,}26$\\
+Carga 48 h (sRPE) & $+0{,}59$ [0,45; 0,74] & $+0{,}58$ & $+0{,}44$ [0,29; 0,59] & $+0{,}42$\\
+CMJ del día & $-0{,}35$ [$-0{,}53$; $-0{,}18$] & $-0{,}34$ & $-0{,}50$ [$-0{,}67$; $-0{,}32$] & $-0{,}48$\\
+Viento (+1 m/s) & $-0{,}60$ [$-0{,}71$; $-0{,}50$] & $-0{,}64$ & $-0{,}67$ [$-0{,}78$; $-0{,}56$] & $-0{,}64$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{fig07_coef_ols.png}
+\caption{Coeficientes estimados (con IC 95 \%) frente a los valores verdaderos de la simulación (×).}\label{fig:ols}
+\end{figure}
+
+\subsubsection{Clasificación mejora / estable / empeora}
+Con validación dejando fuera atletas completos, la regresión logística obtuvo la mejor exactitud equilibrada (0,68; F1 macro = 0,63), seguida de Random Forest (0,65; 0,61) y Gradient Boosting (0,56; 0,58). Todos superaron a la referencia de la clase mayoritaria (0,33; 0,24). En la regresión logística, ningún día de empeora se clasificó como mejora y solo 7 de 163 días de mejora se clasificaron como empeora (Figura~\ref{fig:cm}). Casi todos los errores consistieron en confundir una clase extrema con \emph{estable}.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig08_matrices_confusion.png}
+\caption{Matrices de confusión (validación dejando fuera atletas completos).}\label{fig:cm}
+\end{figure}
+
+\subsubsection{Interpretabilidad: SHAP global e individual}
+El Gradient Boosting de regresión predijo $\Delta\%$ fuera de muestra con un error absoluto medio del 1,01 \%, frente al 1,48 \% de predecir siempre la media del atleta ($r$ = 0,74). En SHAP, el viento, el CMJ, la carga de 48 h y la HRV fueron las variables más influyentes, y las variables de perfil ($F_0$, $V_0$, pendiente) apenas aportaron a la predicción diaria (Figura~\ref{fig:shap}). Los colores muestran la dirección: valores altos de carga desplazan la predicción hacia más tiempo, y valores altos de HRV, CMJ, sueño y viento a favor, hacia menos tiempo.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{fig09_shap_global.png}
+\caption{Resumen SHAP global. Cada punto es una sesión; el color indica el valor de la variable (rojo = alto, azul = bajo; leyenda de la librería en inglés).}\label{fig:shap}
+\end{figure}
+
+En el perfil individual de influencias (Figura~\ref{fig:indiv}), las pendientes SHAP acertaron el signo de la sensibilidad verdadera en el 85-100 \% de los atletas, según la variable. Sin embargo, solo ordenaron bien a los atletas según su magnitud en la carga ($r$ = 0,95) y la HRV ($r$ = 0,77); en sueño ($r$ = 0,17), bienestar (0,52) y CMJ (0,51) homogeneizaron a los atletas. La regresión lineal por atleta recuperó mejor esas magnitudes individuales ($r$ = 0,77-0,89 en HRV, sueño, bienestar y carga; 0,47 en CMJ), pese a disponer de solo 36 sesiones.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig10_mapa_individual.png}
+\caption{Perfil personal de influencias: pendiente SHAP estimada (izquierda) frente a la sensibilidad verdadera (derecha). Rojo = la variable aumenta el tiempo de ese atleta; azul = lo reduce.}\label{fig:indiv}
+\end{figure}
+
+\subsubsection{Regla de decisión (semáforo)}
+Aplicada antes de cada test y fuera de muestra, la regla clasificó 223 sesiones en verde, 277 en ámbar y 219 en rojo. En las sesiones \textbf{verdes}, el atleta fue de media un 1,58 \% más rápido que su media; el 51 \% fueron días de mejora y ninguno de empeora. En las \textbf{rojas}, fue un 1,72 \% más lento; el 57 \% fueron días de empeora y solo el 3 \% de mejora. Las sesiones \textbf{ámbar} quedaron centradas en cero ($-0{,}08$ \%). La Figura~\ref{fig:sem} ilustra la regla en el atleta con mayor variabilidad.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{fig11_semaforo.png}
+\caption{Semáforo predicho antes de cada test y desviación observada en un atleta.}\label{fig:sem}
+\end{figure}
+
+% ======================= 5. DISCUSIÓN =======================
+\section{Discusión}
+\subsection{Principales hallazgos}
+Este trabajo tenía dos objetivos: mapear qué se sabe sobre los factores que suben o bajan el rendimiento en sprint lineal de adultos, y demostrar un procedimiento individualizado para aplicarlo a atletas amateurs. La revisión muestra un conocimiento asimétrico. Sabemos bastante bien \emph{quién} es más rápido: los atletas con más potencia horizontal, mejor orientación de la fuerza y mayor frecuencia de paso, y de más nivel (Haugen et al., 2019a; Nagahara et al., 2018; Samozino et al., 2022). En cambio, sabemos poco sobre \emph{cuándo} y \emph{por qué} un mismo atleta corre más o menos rápido. Solo un estudio relacionó marcadores diarios de disposición con el sprint de cada día (Alecu y Onea, 2026), el sueño apenas se ha estudiado (Mahendiran y Balamurugan, 2012) y la población amateur está casi ausente.
+
+La prueba de concepto muestra que, con las herramientas del máster, es posible estimar el efecto de cada variable diaria y convertirlo en una regla de decisión útil. Tres claves lo hacen posible:
+\begin{itemize}[nosep]
+  \item un test fiable;
+  \item comparar a cada atleta con su propia línea base;
+  \item validar sin mezclar sesiones del mismo atleta.
+\end{itemize}
+
+\subsection{Comparación con la literatura}
+El agrupamiento de atletas separó exactamente hombres de mujeres. Es coherente con la literatura: las diferencias por sexo y en potencia son grandes (Devismes et al., 2021; Haugen et al., 2019a) y en buena parte se explican por la masa libre de grasa (Galantine et al., 2023). Una implicación práctica es que, para definir perfiles útiles para el entrenamiento, conviene agrupar con variables normalizadas por sexo o dentro de cada sexo. Si no, el clúster solo redescubre una variable ya conocida.
+
+La literatura también advierte de que atletas igual de rápidos pueden tener perfiles muy distintos (Haugen et al., 2019a) y de que existen varias soluciones técnicas igual de eficaces (Wild et al., 2022). Esto refuerza la idea de individualizar el \emph{análisis}, y no solo la prescripción. Los ensayos que individualizaron el entrenamiento según el perfil fuerza-velocidad no mostraron una ventaja clara (Ghigiarelli et al., 2025; Rakovic et al., 2018). Quizá individualizar a partir de una única medición del perfil sea insuficiente y haga falta incorporar cómo responde cada atleta día a día, como sugieren las respuestas individuales al calzado observadas por Bernuz et al. (2024) y la relación perfil-rendimiento cada vez más individual descrita por Hicks et al. (2022).
+
+La comparación entre SHAP y la regresión por atleta es uno de los resultados más útiles del trabajo. SHAP sobre un modelo global explicó bien las variables cuyo efecto dependía del perfil (la carga), pero tendió a dar el mismo efecto a todos los atletas en el resto. La razón es que un modelo global solo puede individualizar a través de las variables de perfil que recibe. En cambio, una regresión sencilla por atleta, sobre predictores ya centrados en su línea base, recuperó mejor las sensibilidades individuales. Esto coincide con la recomendación de Hecksteden et al. (2018) de basar la estimación individual en mediciones repetidas del propio sujeto. Para un entrenador amateur, la consecuencia es práctica: no siempre hace falta un modelo complejo, sino datos repetidos de calidad y una línea base bien construida.
+
+La superioridad de la regresión logística sobre los modelos de árboles en la clasificación es esperable. La relación simulada era casi lineal y la muestra, pequeña. Va en la línea de la recomendación del Módulo 6 de empezar siempre por un modelo de referencia simple (Universitat de València, 2026b). Que los errores consistieran casi siempre en confundir un día extremo con \emph{estable}, y casi nunca en confundir mejora con empeora, es importante para la seguridad de la regla: el semáforo puede equivocarse siendo prudente, pero rara vez recomendaría apretar un día malo.
+
+\subsection{Aplicación práctica para un grupo de atletismo amateur}
+A partir de la revisión y de la prueba de concepto, se propone el siguiente protocolo mínimo:
+\begin{enumerate}[nosep]
+  \item \textbf{Test:} sprint de 30 m con salida de pie, dos ensayos, siempre con el mismo sistema (células, radar o aplicación móvil validada) y registrando el viento.
+  \item \textbf{Fiabilidad:} durante las primeras dos semanas, calcular el error típico y el SWC del grupo.
+  \item \textbf{Registro diario antes de la sesión (menos de 3 minutos):} horas de sueño, cuestionario de bienestar, sRPE de las sesiones previas y, si es posible, HRV matinal y un CMJ.
+  \item \textbf{Análisis:} tras unas 30 sesiones por atleta, regresión por atleta sobre predictores centrados en su línea base y validación dejando fuera atletas.
+  \item \textbf{Decisión:} semáforo antes de cada sesión de velocidad. En rojo, reducir el volumen de alta intensidad o posponer el test; en verde, aprovechar para trabajo de máxima velocidad. Siempre bajo criterio del entrenador.
+\end{enumerate}
+
+\subsection{Limitaciones}
+\begin{itemize}[nosep]
+  \item \textbf{Fuentes.} Se buscó en PubMed, Scopus, Web of Science y SPORTDiscus with Full Text, pero no en Europe PMC, y 8 registros de Web of Science no pudieron visualizarse.
+  \item \textbf{Texto completo.} Se descartaron 19 estudios elegibles porque su texto completo no estaba en PubMed Central ni en SPORTDiscus with Full Text ni en acceso abierto. Proceden sobre todo de revistas de suscripción de fuerza y acondicionamiento, de modo que el mapa puede infrarrepresentar los estudios de perfil vertical y fuerza, carga semanal y calzado. Esta pérdida es un sesgo de disponibilidad, no de calidad: los estudios descartados no se juzgaron peores.
+  \item \textbf{Selección y extracción.} Las hizo un único revisor. PRISMA-ScR recomienda dos revisores independientes.
+  \item \textbf{Criterios.} Excluir las ayudas ergogénicas, el calentamiento y los menores fue una decisión de alcance: el mapa no representa esos factores.
+  \item \textbf{Datos sintéticos.} Los resultados de la Parte B demuestran el \emph{procedimiento}, no efectos reales. El modelo recupera los efectos porque se diseñaron con estructura aproximadamente lineal y con un error conocido. Con datos reales habrá no linealidades, variables omitidas, datos faltantes no aleatorios y efectos más pequeños. El efecto del sueño se fijó por supuesto, ante la falta de estudios.
+  \item \textbf{Causalidad.} Ni la revisión (mayoritariamente observacional) ni el modelo permiten afirmar relaciones causa-efecto; se habla de asociaciones.
+  \item \textbf{Métodos.} Por ajustarse a los contenidos del máster no se usaron modelos de efectos mixtos ni estadística bayesiana programada. Las alternativas empleadas (línea base individual y validación por atleta) tienen en cuenta parcialmente las medidas repetidas, pero los errores estándar de la regresión por perfil pueden ser algo optimistas.
+\end{itemize}
+
+\subsection{Líneas futuras}
+\begin{enumerate}[nosep]
+  \item Validar el procedimiento con datos reales de un club de atletismo federado amateur, con consentimiento informado y seudonimización.
+  \item Sustituir la regresión por perfil y por atleta por modelos lineales de efectos mixtos con pendientes aleatorias, que estiman a la vez el efecto medio y el de cada atleta (como hicieron Alecu y Onea, 2026, y Wilmes et al., 2021).
+  \item Expresar la decisión individual en términos de probabilidad de superar el SWC mediante el enfoque bayesiano (ROPE) presentado en el Módulo 5.
+  \item Estudiar el sueño como predictor directo del sprint y diseñar ensayos N-of-1 (Bernuz et al., 2024) para pasar de asociaciones a efectos causales individuales.
+  \item Repetir la revisión con doble revisor y recuperar los 19 textos completos no disponibles mediante préstamo interbibliotecario o solicitud a los autores.
+\end{enumerate}
+
+% ======================= 6. CONCLUSIONES =======================
+\section{Conclusiones}
+\begin{enumerate}[nosep]
+  \item La evidencia sobre el sprint lineal en adultos se concentra en el perfil del atleta. La potencia horizontal máxima es el predictor más consistente entre atletas, con matices de orientación del perfil, técnica, sexo, edad y nivel.
+  \item Los factores que hacen variar el sprint del mismo atleta de un día a otro (HRV, recuperación percibida, carga previa, fatiga, viento) están poco estudiados. El sueño solo aparece en un estudio pequeño y los atletas amateurs están prácticamente ausentes.
+  \item Solo una minoría de estudios usa análisis que respetan las medidas repetidas, y el aprendizaje automático se ha aplicado más a predecir quién es rápido que a explicar las variaciones de cada atleta.
+  \item Con las herramientas del máster puede construirse un procedimiento reproducible que estima qué variables suben o bajan el sprint de cada atleta y lo traduce en un semáforo de apoyo a la decisión. Ese procedimiento se basa en un test fiable, una línea base individual, perfiles, regresión, clasificación validada por atleta y SHAP.
+  \item En datos sintéticos, el procedimiento recuperó la dirección de los efectos y separó con seguridad los días de mejora de los de empeora. Para estimar el efecto individual de cada variable, una regresión sencilla por atleta fue más fiable que las explicaciones SHAP de un modelo global.
+  \item El siguiente paso es validar el procedimiento con datos reales de atletas amateurs federados.
+\end{enumerate}
+
+% ======================= BIBLIOGRAFÍA =======================
+\section*{Bibliografía}
+\addcontentsline{toc}{section}{Bibliografía}
+{\small\setlength{\parindent}{-1.2em}\setlength{\leftskip}{1.2em}\setlength{\parskip}{3pt}
+\input{referencias.tex}
+}
+
+% ======================= DECLARACIÓN IA =======================
+\section*{Declaración de uso de inteligencia artificial generativa}
+\addcontentsline{toc}{section}{Declaración de uso de IA generativa}
+Conforme a la nota antifraude de la normativa del TFM, se declara que este trabajo se ha elaborado con la asistencia de un modelo de lenguaje (Claude, Anthropic) en modo agente. La herramienta realizó las siguientes tareas a partir de las instrucciones del autor:
+\begin{enumerate}[nosep]
+  \item \textbf{Planteamiento.} Discusión del tema, de la modalidad y de su ajuste a la normativa, que llevó a reformular el tema inicial (``relación causa-efecto personalizada'') como revisión de alcance más prueba de concepto.
+  \item \textbf{Búsqueda bibliográfica.} Diseño de las ecuaciones de búsqueda; ejecución en PubMed (E-utilities), y en Scopus, Web of Science y SPORTDiscus with Full Text mediante el navegador con el acceso institucional del autor; eliminación de duplicados, cribado, comprobación de la disponibilidad del texto completo, lectura de los textos completos y extracción de datos.
+  \item \textbf{Código.} Programación en Python de la generación de datos sintéticos, el análisis y las figuras.
+  \item \textbf{Redacción.} Redacción del borrador de la memoria y de la guía de reproducción.
+\end{enumerate}
+Prompts principales empleados por el autor (registro resumido):
+\begin{itemize}[nosep]
+  \item ``Dime qué proyecto es el adecuado para este tema […] construir un método decisional que relacione causa-efecto personalizadamente según el perfil del atleta […]. Dime si está bien formulado, si hay fuentes y qué temas están relacionados''.
+  \item ``Si el efecto de modelos mixtos no lo he visto en todo el máster, ¿qué podría utilizar? Tiene que ser sobre lo que he dado''.
+  \item ``Corrige lo que pueda suponer un riesgo, ajústate a la normativa y a lo que se pueda hacer''.
+  \item ``Hazlo de nuevo con las otras bases de datos [...] con estudios con acceso a texto completo''.
+  \item ``Si tras todos los inicios de sesión aún el texto no aparece completo porque no está disponible (por la revista o el autor, por ejemplo), descártalo para el trabajo y apunta este proceso donde tenga que apuntarse''.
+  \item ``Hazme el Trabajo Fin de Máster siguiendo las instrucciones del prompt [documento \emph{Prompt master definitivo}: tema, IMRaD, guía del máster, fuentes del máster y de la red, dos PDF: memoria y guía de reproducción]''.
+\end{itemize}
+\textbf{Intervención del autor.} El autor eligió el tema, la población y la modalidad, fijó las reglas de acceso al texto completo y decidió los criterios de inclusión. Además, reprodujo por su cuenta, siguiendo la guía de reproducción, las siguientes fases: \pendiente{marcar solo las fases realmente repetidas: búsquedas en las cuatro bases, cribado, lectura de textos completos, ejecución del código y comprobación de resultados}. Las discrepancias encontradas y cómo se resolvieron fueron: \pendiente{describir}. El autor revisó los criterios, los resultados y las referencias, y es responsable del contenido final.
+
+% ======================= ANEXOS =======================
+\newpage
+\appendix
+\section*{Anexo A. Resumen de los 42 estudios incluidos}
+\addcontentsline{toc}{section}{Anexo A. Resumen de los estudios incluidos}
+La tabla completa de extracción (42 filas y 15 campos por estudio: población, tamaño muestral, sexo, nivel, diseño, medida del sprint, factores, hallazgo, análisis y uso de ML o de modelos mixtos) está en el repositorio del Anexo C (\texttt{data/tabla\_extraccion.csv}), junto con la fuente del texto completo de cada estudio (\texttt{data/texto\_completo.csv}). Aquí se resume agrupada por categoría y tipo de factor.
+
+{\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{longtable}{L{3.0cm}cL{5.6cm}L{5.4cm}}
+\toprule
+\textbf{Categoría / factor} & \textbf{n} & \textbf{Estudios} & \textbf{Síntesis}\\\midrule\endfirsthead
+\toprule\textbf{Categoría / factor} & \textbf{n} & \textbf{Estudios} & \textbf{Síntesis}\\\midrule\endhead
+\multicolumn{4}{l}{\textbf{A. Perfil del atleta (22)}}\\\midrule
+Potencia y perfil F-V horizontal & 10 & Samozino et al. (2022); Marcote-Pequeño et al. (2019); Josse et al. (2025); Mitrečić y Vučetić (2025); Jiménez-Reyes et al. (2022); Belechris et al. (2025); Haugen et al. (2019a); Cross et al. (2015); Devismes et al. (2021); Ahmun et al. (2020) & $P_{max}$, el predictor más consistente; perfil óptimo individual según la distancia; F$_0$ en aceleración y V$_0$ en tramos finales.\\
+Perfil vertical, fuerza y salto & 4 & Junge et al. (2021); Singh et al. (2024); Katsuge et al. (2025); El Mouahid et al. (2026) & Transferencia al sprint sobre todo vía potencia; F$_0$, V$_0$ y pendiente poco intercambiables entre tareas.\\
+Antropometría, sexo, edad, nivel y posición & 4 & Martin et al. (2026); Galantine et al. (2023); Haugen et al. (2019b, 2020) & Diferencias por nivel, posición y sexo (masa libre de grasa); atletas igual de rápidos con perfiles distintos.\\
+Técnica y neuromecánica & 4 & Wild et al. (2022); Wang (2026); Vellucci y Beaudette (2022); Marszałek et al. (2026) & Varias soluciones técnicas igual de eficaces; la EMG y la cinemática añaden capacidad predictiva; resultados submáximos no significativos tras corregir.\\\midrule
+\multicolumn{4}{l}{\textbf{B. Estado diario, contexto y evolución intraatleta (14)}}\\\midrule
+HRV, recuperación percibida y sueño & 2 & Alecu y Onea (2026); Mahendiran y Balamurugan (2012) & Más HRV y mejor recuperación percibida, sprint más rápido; el sueño alterado modifica el patrón circadiano de la velocidad.\\
+Carga, fatiga y recuperación & 5 & Du et al. (2026); Wilmes et al. (2021); Chiang et al. (2025); Nuell et al. (2020); Loturco et al. (2015) & El sprint empeora tras sesiones o fatiga (hasta 7,5 \%) y se recupera en 24-72 h; ligera mejora a las 72 h.\\
+Evolución en la temporada y técnica intraatleta & 4 & Bezodis et al. (2018); Hicks et al. (2022); Nagahara et al. (2018); Bezodis et al. (2017) & Los cambios de velocidad siguen a la frecuencia de paso; relaciones perfil-rendimiento individuales.\\
+Contexto: calzado, viento, ciclo menstrual & 2 & Bernuz et al. (2024); García-Pinillos et al. (2021) & Viento: $-$0,03 s por m/s; clavos de nueva tecnología con respuestas individuales; sin efecto del ciclo menstrual.\\
+Lesión & 1 & Mendiguchia et al. (2016) & La lesión de isquiotibiales reduce sobre todo F$_0$.\\\midrule
+\multicolumn{4}{l}{\textbf{C. Individualización y aprendizaje automático (6)}}\\\midrule
+Entrenamiento individualizado según perfil F-V & 2 & Rakovic et al. (2018); Ghigiarelli et al. (2025) & Sin ventaja clara frente al entrenamiento general.\\
+Aprendizaje automático & 4 & Hu et al. (2026); Chen et al. (2025); Tam y Yao (2024); Burenbatu (2024) & Prescripción de carga con aprendizaje por refuerzo y SHAP; el resto predice niveles o marcas entre atletas.\\
+\bottomrule
+\end{longtable}}
+
+\section*{Anexo B. Ecuaciones de búsqueda (14-15/12/2026)}
+\noindent\textbf{PubMed} (170 registros):\par
+\addcontentsline{toc}{section}{Anexo B. Ecuaciones de búsqueda}
+{\footnotesize\ttfamily\raggedright
+("sprint"[ti] OR "sprints"[ti] OR "sprinting"[ti] OR "sprinter"[ti] OR "sprinters"[ti]) AND ("sprint performance"[tiab] OR "sprint time*"[tiab] OR "sprint speed"[tiab] OR "sprint velocity"[tiab] OR "sprint acceleration"[tiab] OR "sprint ability"[tiab] OR "sprinting performance"[tiab] OR "maximal sprint*"[tiab] OR "linear sprint*"[tiab] OR "sprint test*"[tiab] OR "maximal velocity"[tiab] OR "maximal running speed"[tiab]) AND (readiness[tiab] OR "heart rate variability"[tiab] OR sleep[tiab] OR wellness[tiab] OR "well-being"[tiab] OR "perceived recovery"[tiab] OR "training load"[tiab] OR "neuromuscular fatigue"[tiab] OR "neuromuscular status"[tiab] OR "menstrual cycle"[tiab] OR "time of day"[tiab] OR circadian[tiab] OR "individual response*"[tiab] OR "intra-individual"[tiab] OR "within-athlete"[tiab] OR "within-subject variation"[tiab] OR "day-to-day"[tiab] OR "machine learning"[tiab] OR "artificial intelligence"[tiab] OR "mixed model*"[tiab] OR "mixed-effects"[tiab] OR (("force-velocity"[tiab] OR "force velocity"[tiab] OR "mechanical profile"[tiab]) AND (determinant*[tiab] OR predictor*[tiab] OR associat*[tiab] OR relationship*[tiab] OR individual*[tiab]))) NOT ("repeated sprint*"[ti] OR "repeated-sprint"[ti] OR cycling[ti] OR cyclist*[ti] OR swim*[ti] OR rowing[ti] OR ski*[ti] OR skating[ti] OR kayak*[ti] OR canoe[ti] OR wheelchair[ti] OR "change of direction"[ti] OR agility[ti] OR youth[ti] OR adolescen*[ti] OR child*[ti] OR boys[ti] OR girls[ti] OR pubert*[ti] OR maturation[ti] OR maturity[ti] OR junior*[ti] OR "sprint interval"[ti]) AND (english[la] OR spanish[la]) AND 2010:2026[dp] NOT (animals[mh] NOT humans[mh])\par}
+\vspace{4pt}
+\vspace{4pt}\noindent\textbf{Scopus} (233 registros; 18 anteriores a 2010 eliminados después):\par
+{\footnotesize\ttfamily\raggedright TITLE(sprint OR sprints OR sprinting OR sprinter OR sprinters) AND TITLE-ABS(<bloque de rendimiento igual que en PubMed>) AND (TITLE-ABS(<bloque de conceptos>) OR (TITLE-ABS("force-velocity" OR "force velocity" OR "mechanical profile") AND TITLE-ABS(determinant* OR predictor* OR associat* OR relationship* OR individual*))) AND NOT TITLE(<bloque de exclusiones> OR rat OR rats OR mice) AND PUBYEAR AFT 2009 AND PUBYEAR BEF 2027 AND (LANGUAGE(english) OR LANGUAGE(spanish))\par}
+\vspace{4pt}\noindent\textbf{Web of Science Core Collection} (180 registros):\par
+{\footnotesize\ttfamily\raggedright TI=(sprint OR sprints OR sprinting OR sprinter OR sprinters) AND (TI=(<rendimiento>) OR AB=(<rendimiento>)) AND (TI=(<conceptos>) OR AB=(<conceptos>) OR ((TI=(<F-V>) OR AB=(<F-V>)) AND (TI=(<determinantes>) OR AB=(<determinantes>)))) NOT TI=(<exclusiones> OR rat OR rats OR mice) AND PY=(2010-2026) AND LA=(English OR Spanish)\par}
+\vspace{4pt}\noindent\textbf{SPORTDiscus with Full Text} (EBSCO; 136 registros):\par
+{\footnotesize\ttfamily\raggedright TI (sprint OR sprints OR sprinting OR sprinter OR sprinters) AND (TI (<rendimiento>) OR AB (<rendimiento>)) AND (TI (<conceptos>) OR AB (<conceptos>) OR ((TI (<F-V>) OR AB (<F-V>)) AND (TI (<determinantes>) OR AB (<determinantes>)))) NOT TI (<exclusiones> OR rat OR rats OR mice). Limitadores: fecha de publicación 2010-2026; idioma inglés o español\par}
+\vspace{2pt}\noindent Los bloques entre ángulos contienen exactamente los mismos términos que la ecuación de PubMed. Las ecuaciones completas, listas para copiar, están en \texttt{data/busqueda\_bases\_datos.txt}.
+
+\section*{Anexo C. Repositorio de código y datos}
+\addcontentsline{toc}{section}{Anexo C. Repositorio de código y datos}
+Enlace al repositorio: \url{https://github.com/Juanjo161/tfm-sprint-lineal}
+
+\noindent Contenido del repositorio:
+{\raggedright\begin{itemize}[nosep]
+  \item \texttt{code/poc\_sprint.py}: generación de los datos y análisis completo de la Parte B.
+  \item \texttt{code/TFM\_sprint\_Colab.ipynb}: el mismo análisis en un cuaderno de Google Colab.
+  \item \texttt{code/extraccion.py}: tabla de extracción de la revisión.
+  \item \texttt{code/figuras\_revision.py}: diagrama PRISMA y mapa de la evidencia.
+  \item \texttt{data/}: datos sintéticos (\texttt{sesiones\_crudo.csv}, \texttt{sesiones\_procesado.csv}, \texttt{perfil\_atletas.csv}, \texttt{sensibilidades\_verdaderas.csv}), resultados (\texttt{resultados.json}), tabla de extracción (\texttt{tabla\_extraccion.csv}), fuente del texto completo de cada estudio elegible (\texttt{texto\_completo.csv}) y ecuaciones de búsqueda (\texttt{busqueda\_pubmed.txt} y \texttt{busqueda\_bases\_datos.txt}).
+\end{itemize}
+}
+Los datos son íntegramente sintéticos y no contienen información de personas reales.
+
+\end{document}

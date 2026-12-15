@@ -1,0 +1,40 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Pagella}
+\setsansfont{TeX Gyre Heros}
+\usepackage[spanish,provide=*]{babel}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,longtable,array,enumitem,titlesec,xcolor}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\titleformat{\section}{\Large\bfseries\sffamily}{}{0em}{}
+\titleformat{\subsection}{\large\bfseries\sffamily}{}{0em}{}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{plain}
+\begin{document}
+\begin{center}
+{\sffamily\LARGE\bfseries Bibliografía clasificada del TFM\par}
+\vspace{0.2cm}
+{\sffamily\large Factores asociados al rendimiento en sprint lineal en deportistas adultos:\\ revisión de alcance y prueba de concepto\par}
+\vspace{0.2cm}
+{\sffamily Documento complementario · Juan José García López\par}
+\end{center}
+
+\section*{Cómo leer este documento}
+Aquí están todas las referencias que se usan en la memoria (61), clasificadas según su función en el trabajo, junto con los estudios que se evaluaron pero no se usaron (21) y las dos obras citadas de forma secundaria. Para cada una se indica el DOI con su enlace y cómo se accedió al texto completo.
+
+\textbf{Regla del texto completo.} Los estudios de la revisión solo se leyeron a texto completo cuando estaba disponible en las bases de datos de la búsqueda (PubMed Central o SPORTDiscus with Full Text, en PDF o HTML) o en acceso abierto enlazado como texto completo gratuito. No se accedió a revistas de suscripción una a una. Si, tras iniciar sesión en todas las bases, el texto no estaba disponible, el estudio se descartó y se registra en la sección correspondiente. La comprobación se hizo el 15/12/2026 con el acceso institucional de la Universidad Miguel Hernández.
+
+\begin{itemize}[nosep]
+  \item \textbf{Estudios incluidos (42):} forman la evidencia de la revisión, por categorías A, B y C. Algunos también aportan parámetros a la simulación de la Parte B, lo que se indica en su fila.
+  \item \textbf{Metodología, marco teórico, herramientas y materiales del máster (19):} sostienen el método y la introducción, pero no forman parte de la evidencia revisada.
+  \item \textbf{Citadas de forma secundaria (2):} no se consultaron directamente y no figuran en la bibliografía de la memoria.
+  \item \textbf{Descartados y excluidos (21):} no se usan en la síntesis; se listan por transparencia (PRISMA-ScR).
+\end{itemize}
+
+\tableofcontents
+\newpage
+\input{bib_tablas.tex}
+\end{document}
