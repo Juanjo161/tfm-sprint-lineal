@@ -1,0 +1,13 @@
+perfil,variable,beta,lo,hi,p,r2,n,verdadero
+Perfil alta potencia,z_hrv,-0.3674,-0.5086,-0.2262,0.0,0.5783,360,-0.3595
+Perfil alta potencia,z_sueno,-0.3017,-0.4377,-0.1658,0.0,0.5783,360,-0.2845
+Perfil alta potencia,z_bienestar,-0.1112,-0.262,0.0396,0.148,0.5783,360,-0.1534
+Perfil alta potencia,z_carga48,0.5918,0.4485,0.7351,0.0,0.5783,360,0.5777
+Perfil alta potencia,z_cmj,-0.3544,-0.5288,-0.18,0.0001,0.5783,360,-0.3406
+Perfil alta potencia,viento,-0.6013,-0.7059,-0.4968,0.0,0.5783,360,-0.6413
+Perfil baja potencia,z_hrv,-0.5727,-0.7169,-0.4285,0.0,0.6472,359,-0.5236
+Perfil baja potencia,z_sueno,-0.3461,-0.4831,-0.209,0.0,0.6472,359,-0.4367
+Perfil baja potencia,z_bienestar,-0.2283,-0.379,-0.0776,0.0031,0.6472,359,-0.2625
+Perfil baja potencia,z_carga48,0.4412,0.2938,0.5886,0.0,0.6472,359,0.4219
+Perfil baja potencia,z_cmj,-0.4955,-0.6727,-0.3184,0.0,0.6472,359,-0.4825
+Perfil baja potencia,viento,-0.6668,-0.7774,-0.5562,0.0,0.6472,359,-0.6413
