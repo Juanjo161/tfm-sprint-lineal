@@ -9,7 +9,7 @@ Ejecutar:  python poc_sprint.py   (o celda a celda en Google Colab)
 Requisitos: numpy, pandas, scipy, statsmodels, pingouin, scikit-learn, shap, matplotlib, seaborn
 """
 # =============================================================================
-# 0. LIBRERÍAS Y CONFIGURACIÓN (todas al principio, como se pide en el máster)
+# 0. LIBRERÍAS Y CONFIGURACIÓN (todas al principio)
 # =============================================================================
 import os, json, warnings
 import numpy as np
