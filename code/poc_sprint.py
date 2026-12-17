@@ -320,7 +320,7 @@ for a, g in df.groupby("atleta"):
     for v in ["z_hrv", "z_sueno", "z_bienestar", "z_carga48", "z_cmj"]:
         j = FEATS_I.index(v)
         row[v] = np.polyfit(df.loc[idx, v], sv[idx, j], 1)[0]
-    # comparación: regresión OLS por atleta (36 obs, por debajo de la regla de 10 obs/variable)
+    # comparación: regresión OLS por atleta (36 sesiones y 6 predictores)
     o = smf.ols("delta_pct ~ z_hrv + z_sueno + z_bienestar + z_carga48 + z_cmj + viento", data=g).fit()
     for v in ["z_hrv", "z_sueno", "z_bienestar", "z_carga48", "z_cmj"]:
         row["ols_" + v] = o.params[v]
