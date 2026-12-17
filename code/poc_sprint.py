@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-TFM · Prueba de concepto (datos sintéticos)
+TFM: prueba de concepto (datos sintéticos)
 Modelo individualizado de los factores que suben o bajan la velocidad de sprint lineal (30 m)
 en atletas adultos amateurs federados.
 
-Autor: Juan José García López · Máster en Big Data e IA en el Deporte (UV)
+Autor: Juan José García López. Máster en Big Data e IA en el Deporte (UV)
 Ejecutar:  python poc_sprint.py   (o celda a celda en Google Colab)
 Requisitos: numpy, pandas, scipy, statsmodels, pingouin, scikit-learn, shap, matplotlib, seaborn
 """
@@ -246,7 +246,7 @@ for j, p in enumerate(perfs):
     ax.errorbar(g.beta, y, xerr=[g.beta - g.lo, g.hi - g.beta], fmt="o", capsize=3, label=f"{p} (estimado)")
     ax.scatter(g.verdadero, y, marker="x", color="k", zorder=5, label="Valor verdadero" if j == 0 else None)
 ax.axvline(0, color="grey", lw=1); ax.set_yticks(range(len(vars_))); ax.set_yticklabels([etiq[v] for v in vars_])
-ax.set(xlabel="Efecto sobre el tiempo de 30 m (% por 1 DE; viento: % por m/s)\n← más rápido · más lento →",
+ax.set(xlabel="Efecto sobre el tiempo de 30 m (% por 1 DE; viento: % por m/s)\n(negativo: más rápido; positivo: más lento)",
        title="Regresión lineal múltiple por perfil (IC 95 %)")
 ax.legend(fontsize=8, loc="lower right"); fig.tight_layout(); fig.savefig(os.path.join(FIGS, "fig07_coef_ols.png"), dpi=200); plt.close(fig)
 
@@ -255,7 +255,8 @@ ax.legend(fontsize=8, loc="lower right"); fig.tight_layout(); fig.savefig(os.pat
 #    Validación dejando fuera atletas completos (LOOCV adaptado a grupos)
 # =============================================================================
 FEATS = ["z_hrv", "z_sueno", "z_bienestar", "z_carga48", "z_cmj", "viento", "temp", "horas", "F0", "V0", "SFV", "cluster"]
-X, y, grp = df[FEATS].values, df.clase.values, df.atleta.values
+# to_numpy() asegura arrays de NumPy aunque pandas use su tipo de texto propio (necesario en Colab)
+X, y, grp = df[FEATS].to_numpy(dtype=float), df.clase.to_numpy(dtype=object), df.atleta.to_numpy()
 modelos = {
     "Regresión logística": (Pipeline([("esc", StandardScaler()), ("m", LogisticRegression(max_iter=2000, class_weight="balanced"))]),
                             {"m__C": [0.1, 1, 10]}),
@@ -308,7 +309,7 @@ nombres_f = {"z_hrv": "HRV", "z_sueno": "Sueño", "z_bienestar": "Bienestar", "z
 plt.figure()
 shap.summary_plot(sv, df[FEATS_I].rename(columns=nombres_f), show=False, plot_size=(7.5, 5))
 plt.title("SHAP global: impacto de cada variable en la desviación del tiempo (%)")
-plt.xlabel("Valor SHAP (← más rápido · más lento →)")
+plt.xlabel("Valor SHAP (negativo: más rápido; positivo: más lento)")
 plt.tight_layout(); plt.savefig(os.path.join(FIGS, "fig09_shap_global.png"), dpi=200); plt.close()
 
 # pendiente SHAP individual: para cada atleta y variable, pendiente de SHAP frente a la variable
