@@ -1,6 +1,6 @@
 # Factores asociados al rendimiento en sprint lineal en deportistas adultos
 
-Repositorio del Trabajo Fin de Máster de **Juan José García López** (Máster en Big Data e Inteligencia Artificial en el Deporte, Universitat de València). Contiene el código y los datos necesarios para reproducir la revisión de alcance y la prueba de concepto.
+Repositorio del Trabajo Fin de Máster de Juan José García López (Máster en Big Data e Inteligencia Artificial en el Deporte, Universitat de València). Contiene el código y los datos necesarios para reproducir la revisión de alcance y la prueba de concepto.
 
 ## Contenido
 - `code/poc_sprint.py`: generación de los datos sintéticos y análisis completo de la prueba de concepto (semilla 2026).
