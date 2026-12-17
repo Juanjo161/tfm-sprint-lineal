@@ -100,7 +100,7 @@ for a in range(N_ATL):
                           sueno=sueno, bienestar=bienestar, cmj=cmj, viento=viento, temp=temp, fase=fase))
 df = pd.DataFrame(filas)
 
-# z-score INTRAATLETA de los predictores (línea base individual, Módulo 5 Tema 4)
+# z-score INTRAATLETA de los predictores (línea base individual)
 PRED = ["hrv", "sueno", "bienestar", "carga48", "cmj"]
 for p in PRED:
     df["z_" + p] = df.groupby("atleta")[p].transform(lambda x: (x - x.mean()) / x.std())
@@ -127,7 +127,7 @@ perfil.to_csv(os.path.join(DATA, "perfil_atletas.csv"), index=False)
 true.round(4).to_csv(os.path.join(DATA, "sensibilidades_verdaderas.csv"), index=False)
 
 # =============================================================================
-# 2. LIMPIEZA (Módulo 2: nulos, atípicos)
+# 2. LIMPIEZA
 # =============================================================================
 n0 = len(df)
 q1, q3 = df.t30.quantile([.25, .75]); iqr = q3 - q1
@@ -140,7 +140,7 @@ for p in PRED:
 RES["limpieza"] = dict(filas_iniciales=n0, atipicos_eliminados=int(atip.sum()), nulos_imputados=12, filas_finales=len(df))
 
 # =============================================================================
-# 3. FIABILIDAD DEL TEST Y SWC (Módulo 5, Tema 3)
+# 3. FIABILIDAD DEL TEST Y SWC
 # =============================================================================
 largo = df.melt(id_vars=["atleta", "sesion"], value_vars=["ensayo1", "ensayo2"], var_name="ensayo", value_name="t")
 largo["id"] = largo.atleta.astype(str) + "_" + largo.sesion.astype(str)
@@ -181,7 +181,7 @@ ax.set(xlabel="Atleta (ordenado de más rápido a más lento)", ylabel="Desviaci
 ax.legend(loc="upper right"); fig.tight_layout(); fig.savefig(os.path.join(FIGS, "fig05_variabilidad_intra.png"), dpi=200); plt.close(fig)
 
 # =============================================================================
-# 5. PERFILES DE ATLETA: PCA + K-MEANS (Módulo 3 Tema 2; Módulo 6 Tema 5)
+# 5. PERFILES DE ATLETA: PCA + K-MEANS
 # =============================================================================
 Xp = perfil[["masa", "F0", "V0", "Pmax", "SFV", "t30_base"]].copy()
 Xp["sexo_h"] = (perfil.sexo == "H").astype(int)
@@ -213,7 +213,7 @@ ax.set(xlabel=f"CP1 ({pca.explained_variance_ratio_[0]*100:.0f} %)", ylabel=f"CP
 ax.legend(); fig.tight_layout(); fig.savefig(os.path.join(FIGS, "fig06_pca_clusters.png"), dpi=200); plt.close(fig)
 
 # =============================================================================
-# 6. MODELO EXPLICATIVO: REGRESIÓN LINEAL MÚLTIPLE POR PERFIL (Módulo 3 Tema 1)
+# 6. MODELO EXPLICATIVO: REGRESIÓN LINEAL MÚLTIPLE POR PERFIL
 # =============================================================================
 df["horas_c"] = df.horas.astype(str)
 formula = "delta_pct ~ z_hrv + z_sueno + z_bienestar + z_carga48 + z_cmj + viento + temp + C(horas_c, Treatment('48'))"
@@ -251,7 +251,7 @@ ax.set(xlabel="Efecto sobre el tiempo de 30 m (% por 1 DE; viento: % por m/s)\n(
 ax.legend(fontsize=8, loc="lower right"); fig.tight_layout(); fig.savefig(os.path.join(FIGS, "fig07_coef_ols.png"), dpi=200); plt.close(fig)
 
 # =============================================================================
-# 7. MODELO PREDICTIVO-DECISIONAL: CLASIFICACIÓN MEJORA/ESTABLE/EMPEORA (Módulo 6)
+# 7. MODELO PREDICTIVO-DECISIONAL: CLASIFICACIÓN MEJORA/ESTABLE/EMPEORA
 #    Validación dejando fuera atletas completos (LOOCV adaptado a grupos)
 # =============================================================================
 FEATS = ["z_hrv", "z_sueno", "z_bienestar", "z_carga48", "z_cmj", "viento", "temp", "horas", "F0", "V0", "SFV", "cluster"]
@@ -286,7 +286,7 @@ for ax, n in zip(axs, modelos):
 fig.tight_layout(); fig.savefig(os.path.join(FIGS, "fig08_matrices_confusion.png"), dpi=200); plt.close(fig)
 
 # =============================================================================
-# 8. INTERPRETABILIDAD CON SHAP: GLOBAL Y POR ATLETA (Módulo 6)
+# 8. INTERPRETABILIDAD CON SHAP: GLOBAL Y POR ATLETA
 # =============================================================================
 FEATS_R = ["z_hrv", "z_sueno", "z_bienestar", "z_carga48", "z_cmj", "viento", "temp", "horas"]
 gbr = GradientBoostingRegressor(n_estimators=300, max_depth=2, learning_rate=0.05, random_state=SEED)
